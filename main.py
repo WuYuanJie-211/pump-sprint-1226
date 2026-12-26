@@ -62,7 +62,6 @@ BUY_SLIPPAGE_BPS = 2500
 SELL_SLIPPAGE_BPS = 3000
 FLOW_HALF_LIFE = 140.0     # slots
 
-
 class Coin:
     """Per-mint memory: price samples, peak, decayed flow, entry state."""
 
@@ -94,7 +93,6 @@ class Coin:
 coins = {}
 traded_mints = set()
 peak_equity = 0.0
-
 
 def price_of(curve):
     if curve.virtual_token_reserves <= 0:
@@ -128,7 +126,6 @@ def price_ago(coin, slot, back):
         found = p
     return found
 
-
 def observe(state, batch):
     slot = batch["slot"]
     for e in batch["events"]:
@@ -156,7 +153,6 @@ def observe(state, batch):
             coin.trades += 1
             coin.last_trade_slot = slot
 
-
 def position_ratio(state, mint):
     """Mark value over cost for a held mint (rough, fee-aware)."""
     holding = state.positions[mint]
@@ -175,7 +171,6 @@ def equity_lamports(state):
         if curve is not None:
             total += holding.token_amount * price_of(curve)
     return total
-
 
 def entry_score(state, mint, slot, fill_lane):
     """Score a fresh probe candidate; None when any filter fails."""
@@ -211,7 +206,6 @@ def entry_score(state, mint, slot, fill_lane):
         return None
     # Prefer strong runs, healthy pullbacks, dominant flow, deeper curves.
     return mom_long + 1.5 * (fr - 0.5) + min(real, 50.0) / 100.0 - pullback
-
 
 def on_batch(state, batch):
     global peak_equity
@@ -333,7 +327,6 @@ def on_batch(state, batch):
         coin.banked = 0
         traded_mints.add(mint)
     return orders
-
 
 if __name__ == "__main__":
     makefun_bot.run(on_batch)
