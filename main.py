@@ -38,7 +38,7 @@ FLOW_MIN_SOL = 0.8         # decayed flow must be real money
 FILL_LANE_COINS = 30       # keep filling until this many coins traded
 
 # --- sizing / risk -------------------------------------------------------
-PROBE_SOL = 2.4           # main probe target, laddered in capped chunks
+PROBE_SOL = 2.0           # main probe target, laddered in capped chunks
 PROBE_FILL_SOL = 0.25
 CAP_HEADROOM = 0.92        # stay under the 1%-of-real-reserve batch cap
 ADD_GAP_SLOTS = 10          # minimum slots between ladder chunks
@@ -51,11 +51,11 @@ LOCK_EQUITY_SOL = 13.0     # above this, probes halve to protect the lead
 
 # --- exits ---------------------------------------------------------------
 STOP_RATIO = 0.78          # value/cost at or below: cut everything
-TRAIL_ARM = 1.20           # peak ratio that arms the trailing exit
-TRAIL_GIVEBACK = 0.15      # exit if ratio falls this far under its peak
+TRAIL_ARM = 1.25           # peak ratio that arms the trailing exit
+TRAIL_GIVEBACK = 0.18      # exit if ratio falls this far under its peak
 BANK_RUNGS = ((1.4, 0.40), (2.0, 0.40), (3.0, 0.50))  # (ratio, fraction)
-FLOW_EXIT_RATIO = 0.38     # decayed buy share under this: flow has flipped
-MAX_HOLD_SLOTS = 2000
+FLOW_EXIT_RATIO = 0.32     # decayed buy share under this: flow has flipped
+MAX_HOLD_SLOTS = 3200
 STALE_SLOTS = 900          # no trades for this long: leave
 
 BUY_SLIPPAGE_BPS = 2500
