@@ -23,37 +23,37 @@ import makefun_bot  # noqa: E402
 SOL = makefun_bot.LAMPORTS_PER_SOL
 
 # --- entry filters -------------------------------------------------------
-MIN_REAL_SOL = 12.0        # real reserve below this: orders are dust
+MIN_REAL_SOL = 18.0        # real reserve below this: orders are dust
 MAX_REAL_SOL = 72.0        # near graduation the curve upside is thin
-MAX_AGE_SLOTS = 2600       # breakouts must still be young
+MAX_AGE_SLOTS = 1800       # breakouts must still be young
 MIN_TRADES = 8
-MOM_LONG = 0.60            # gain vs ~200 slots ago for a main probe
-MOM_LONG_FILL = 0.35       # milder bar for the fill lane
+MOM_LONG = 0.90            # gain vs ~200 slots ago for a main probe
+MOM_LONG_FILL = 0.55       # milder bar for the fill lane
 MOM_SHORT_FLOOR = -0.06    # vs ~40 slots ago: not in free fall
-PULLBACK_MIN = 0.04        # cooled at least this far off the peak
-PULLBACK_MAX = 0.28        # but not a collapse
-FLOW_RATIO_MIN = 0.58      # decayed buy share of flow
-FLOW_RATIO_FILL = 0.55
-FLOW_MIN_SOL = 0.5         # decayed flow must be real money
-FILL_LANE_COINS = 32       # keep filling until this many coins traded
+PULLBACK_MIN = 0.06        # cooled at least this far off the peak
+PULLBACK_MAX = 0.22        # but not a collapse
+FLOW_RATIO_MIN = 0.62      # decayed buy share of flow
+FLOW_RATIO_FILL = 0.60
+FLOW_MIN_SOL = 0.8         # decayed flow must be real money
+FILL_LANE_COINS = 26       # keep filling until this many coins traded
 
 # --- sizing / risk -------------------------------------------------------
-PROBE_SOL = 1.15           # main probe target, laddered in capped chunks
-PROBE_FILL_SOL = 0.5
+PROBE_SOL = 1.4           # main probe target, laddered in capped chunks
+PROBE_FILL_SOL = 0.4
 CAP_HEADROOM = 0.92        # stay under the 1%-of-real-reserve batch cap
-ADD_GAP_SLOTS = 6          # minimum slots between ladder chunks
+ADD_GAP_SLOTS = 10          # minimum slots between ladder chunks
 ADD_PRICE_BAND = 0.14      # adds only near the first entry price
-MAX_ENTRIES_PER_MINT = 3
-REENTRY_COOLDOWN = 300     # slots after a full exit before re-probing
+MAX_ENTRIES_PER_MINT = 2
+REENTRY_COOLDOWN = 800     # slots after a full exit before re-probing
 DD_HALVE = 0.16            # drawdown from peak equity: halve probes
 DD_STOP = 0.26             # drawdown: no new entries at all
 LOCK_EQUITY_SOL = 13.0     # above this, probes halve to protect the lead
 
 # --- exits ---------------------------------------------------------------
-STOP_RATIO = 0.72          # value/cost at or below: cut everything
-TRAIL_ARM = 1.35           # peak ratio that arms the trailing exit
-TRAIL_GIVEBACK = 0.20      # exit if ratio falls this far under its peak
-BANK_RUNGS = ((1.6, 0.40), (2.5, 0.40), (4.0, 0.50))  # (ratio, fraction)
+STOP_RATIO = 0.78          # value/cost at or below: cut everything
+TRAIL_ARM = 1.25           # peak ratio that arms the trailing exit
+TRAIL_GIVEBACK = 0.15      # exit if ratio falls this far under its peak
+BANK_RUNGS = ((1.4, 0.40), (2.0, 0.40), (3.0, 0.50))  # (ratio, fraction)
 FLOW_EXIT_RATIO = 0.32     # decayed buy share under this: flow has flipped
 MAX_HOLD_SLOTS = 3200
 STALE_SLOTS = 900          # no trades for this long: leave
@@ -250,7 +250,7 @@ def on_batch(state, batch):
             sell_frac = 1.0
         elif age > MAX_HOLD_SLOTS or slot - coin.last_trade_slot > STALE_SLOTS:
             sell_frac = 1.0
-        elif age > 120 and flow_ratio(coin) < FLOW_EXIT_RATIO and ratio < 1.10:
+        elif age > 300 and flow_ratio(coin) < FLOW_EXIT_RATIO and ratio < 1.10:
             sell_frac = 1.0
         else:
             for i, (rung, frac) in enumerate(BANK_RUNGS):
