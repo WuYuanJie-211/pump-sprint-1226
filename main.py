@@ -35,7 +35,7 @@ PULLBACK_MAX = 0.25        # but not a collapse
 FLOW_RATIO_MIN = 0.58      # decayed buy share of flow
 FLOW_RATIO_FILL = 0.60
 FLOW_MIN_SOL = 0.8         # decayed flow must be real money
-FILL_LANE_COINS = 26       # keep filling until this many coins traded
+FILL_LANE_COINS = 30       # keep filling until this many coins traded
 
 # --- sizing / risk -------------------------------------------------------
 PROBE_SOL = 2.0           # main probe target, laddered in capped chunks
@@ -50,10 +50,10 @@ DD_STOP = 0.26             # drawdown: no new entries at all
 LOCK_EQUITY_SOL = 13.0     # above this, probes halve to protect the lead
 
 # --- exits ---------------------------------------------------------------
-STOP_RATIO = 0.78          # value/cost at or below: cut everything
+STOP_RATIO = 0.75          # value/cost at or below: cut everything
 TRAIL_ARM = 1.25           # peak ratio that arms the trailing exit
 TRAIL_GIVEBACK = 0.18      # exit if ratio falls this far under its peak
-BANK_RUNGS = ((1.4, 0.40), (2.0, 0.40), (3.0, 0.50))  # (ratio, fraction)
+BANK_RUNGS = ((1.6, 0.35), (2.5, 0.40), (4.0, 0.50))  # (ratio, fraction)
 FLOW_EXIT_RATIO = 0.32     # decayed buy share under this: flow has flipped
 MAX_HOLD_SLOTS = 3200
 STALE_SLOTS = 900          # no trades for this long: leave
@@ -201,7 +201,7 @@ def entry_score(state, mint, slot, fill_lane):
     mom_long = p / old - 1.0
     if mom_long < (MOM_LONG_FILL if fill_lane else MOM_LONG):
         return None
-    if p / recent - 1.0 < MOM_SHORT_FLOOR:
+    if p / recent - 1.0 < (0.0 if fill_lane else MOM_SHORT_FLOOR):
         return None
     decay(coin, slot)
     if coin.buy_flow + coin.sell_flow < FLOW_MIN_SOL:
@@ -302,7 +302,7 @@ def on_batch(state, batch):
             continue
         score = entry_score(state, mint, slot, fill_lane=False)
         lane = "main"
-        if score is None and free_slots >= 3 and len(traded_mints) < FILL_LANE_COINS:
+        if score is None and free_slots >= 2 and len(traded_mints) < FILL_LANE_COINS:
             score = entry_score(state, mint, slot, fill_lane=True)
             lane = "fill"
         if score is not None:
