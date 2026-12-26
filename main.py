@@ -28,18 +28,18 @@ MAX_REAL_SOL = 72.0        # near graduation the curve upside is thin
 MAX_AGE_SLOTS = 1400       # breakouts must still be young
 MIN_TRADES = 8
 MOM_LONG = 0.65            # gain vs ~200 slots ago for a main probe
-MOM_LONG_FILL = 0.55       # milder bar for the fill lane
+MOM_LONG_FILL = 0.65       # milder bar for the fill lane
 MOM_SHORT_FLOOR = 0.15    # vs ~40 slots ago: not in free fall
 PULLBACK_MIN = 0.08        # cooled at least this far off the peak
 PULLBACK_MAX = 0.25        # but not a collapse
 FLOW_RATIO_MIN = 0.58      # decayed buy share of flow
-FLOW_RATIO_FILL = 0.60
+FLOW_RATIO_FILL = 0.62
 FLOW_MIN_SOL = 0.8         # decayed flow must be real money
 FILL_LANE_COINS = 30       # keep filling until this many coins traded
 
 # --- sizing / risk -------------------------------------------------------
 PROBE_SOL = 2.0           # main probe target, laddered in capped chunks
-PROBE_FILL_SOL = 0.4
+PROBE_FILL_SOL = 0.25
 CAP_HEADROOM = 0.92        # stay under the 1%-of-real-reserve batch cap
 ADD_GAP_SLOTS = 10          # minimum slots between ladder chunks
 ADD_PRICE_BAND = 0.14      # adds only near the first entry price
@@ -50,10 +50,10 @@ DD_STOP = 0.26             # drawdown: no new entries at all
 LOCK_EQUITY_SOL = 13.0     # above this, probes halve to protect the lead
 
 # --- exits ---------------------------------------------------------------
-STOP_RATIO = 0.75          # value/cost at or below: cut everything
+STOP_RATIO = 0.78          # value/cost at or below: cut everything
 TRAIL_ARM = 1.25           # peak ratio that arms the trailing exit
 TRAIL_GIVEBACK = 0.18      # exit if ratio falls this far under its peak
-BANK_RUNGS = ((1.6, 0.35), (2.5, 0.40), (4.0, 0.50))  # (ratio, fraction)
+BANK_RUNGS = ((1.4, 0.40), (2.0, 0.40), (3.0, 0.50))  # (ratio, fraction)
 FLOW_EXIT_RATIO = 0.32     # decayed buy share under this: flow has flipped
 MAX_HOLD_SLOTS = 3200
 STALE_SLOTS = 900          # no trades for this long: leave
@@ -302,7 +302,7 @@ def on_batch(state, batch):
             continue
         score = entry_score(state, mint, slot, fill_lane=False)
         lane = "main"
-        if score is None and free_slots >= 2 and len(traded_mints) < FILL_LANE_COINS:
+        if score is None and free_slots >= 3 and len(traded_mints) < FILL_LANE_COINS:
             score = entry_score(state, mint, slot, fill_lane=True)
             lane = "fill"
         if score is not None:
